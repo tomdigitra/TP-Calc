@@ -1,6 +1,6 @@
 {
-  "name": "똑똑계산기",
-  "short_name": "똑똑계산기",
+  "name": "TP Calc",
+  "short_name": "TP Calc",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
