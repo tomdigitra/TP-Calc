@@ -55,9 +55,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>
 #view{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .cv{flex:1;display:flex;flex-direction:column;min-height:0}
-.disp{flex:1;min-height:150px;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:4px 18px 10px;border-radius:0 0 20px 20px}
-#ex{width:100%;background:transparent;border:0;outline:0;color:#fff;text-align:right;font-size:40px;font-weight:500;caret-color:var(--g);padding:0;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
-.pv{min-height:30px;text-align:right;font-size:22px;color:var(--g);font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.disp{flex:1 1 auto;min-height:0;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:4px 18px 10px;border-radius:0 0 20px 20px}
+#ex{width:100%;background:transparent;border:0;outline:0;color:#fff;text-align:right;font-size:34px;font-weight:500;caret-color:var(--g);padding:0;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.pv{min-height:26px;text-align:right;font-size:20px;color:var(--g);font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rb{display:flex;gap:6px;margin:2px 0 auto;padding-top:2px}
 .rb button{height:40px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.08);color:#C9D6E3;font-size:13px;font-weight:500;flex:none;white-space:nowrap}
 .rb button.on{background:rgba(73,217,141,.2);color:var(--g);box-shadow:inset 0 0 0 1.5px var(--g)}
@@ -70,13 +70,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pill.on{display:block}
 .pv .kp{color:#C9D6E3}.pv .cut{color:#F5C451;text-decoration:line-through;border-left:2px solid #F5C451;padding-left:2px;margin-left:1px}
 .pv.err{color:#FF8A80;font-size:16px!important}.pv.done{color:#9FB0C3}
-.rd{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:30dvh;overflow-y:auto}
-.rd.off{display:none}
-.rl{display:flex;align-items:center;gap:8px;background:var(--navy2);border-radius:12px;padding:5px 5px 5px 12px}
+.rd{display:flex;flex-direction:column;gap:5px;margin-top:6px;flex:none}
+.rd.off p{color:#5F7EA8}
+.rl{display:flex;align-items:center;gap:8px;background:var(--navy2);border-radius:11px;padding:3px 4px 3px 10px;min-height:38px}
 .rl i{font-style:normal;flex:none;font-size:11px;font-weight:700;color:var(--navy);background:#8EC5FF;border-radius:6px;padding:1px 6px;}
 .rl:last-child i{background:var(--g)}
 .rl p{flex:1;margin:0;font-size:14px;line-height:1.45;color:#DCE6F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rl button{flex:none;width:40px;height:32px;border-radius:9px;display:grid;place-items:center;color:#C9D6E3;background:rgba(255,255,255,.06)}
+.rl button{flex:none;width:40px;height:30px;border-radius:9px;display:grid;place-items:center;color:#C9D6E3;background:rgba(255,255,255,.06)}
 .rl button svg{width:17px;height:17px}
 .dt{display:flex;align-items:center;gap:6px;margin-top:8px}
 .tb{height:36px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#C9D6E3;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
@@ -89,7 +89,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sci{display:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 12px 0}
 .sci.on{display:grid}
 .sci button{height:40px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:15px;font-weight:500}
-.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));height:min(44dvh,350px);flex:none}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));height:clamp(210px,42dvh,340px);flex:0 1 auto}
 .pad button{border-radius:14px;background:var(--key);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums;transition:filter .08s}
 .pad button:active,.sci button:active{filter:brightness(.88)}
 .pad .op{background:var(--op);color:var(--g);font-size:28px}
@@ -277,8 +277,8 @@ function ko(v){const p=plain(v);if(!p)return'';let w=[];if(/^0*$/.test(p.i))w.pu
  let r=w.join(' ');if(p.f){if(/ /.test(r)||!w.length)r+='';const last=w.length&&!/[만억조경해]$/.test(w[w.length-1]);r=last?r+'.'+p.f:(r==='0'?'0.'+p.f:r+' 0.'+p.f)}
  return(p.neg?'마이너스 ':'')+r}
 let curV=NaN;
-function readout(v){curV=v;const rd=$('#rd');if(!rd)return;if(!isFinite(v)){rd.classList.add('off');return}rd.classList.remove('off');const e=en(v),k=ko(v);for(const[id,t]of[['#rEn',e],['#rKo',k]]){const el=$(id);el.textContent=t||'너무 큰 수라 읽을 수 없어요';el.title=t||''}}
-function setRaw(r,c){ex.value=fmtExpr(r);fit(ex,ex.value||'0',44,12);
+function readout(v){curV=v;const rd=$('#rd');if(!rd)return;if(!isFinite(v)){rd.classList.add('off');$('#rEn').textContent='—';$('#rKo').textContent='—';return}rd.classList.remove('off');const e=en(v),k=ko(v);for(const[id,t]of[['#rEn',e],['#rKo',k]]){const el=$(id);el.textContent=t||'너무 큰 수라 읽을 수 없어요';el.title=t||''}}
+function setRaw(r,c){ex.value=fmtExpr(r);fit(ex,ex.value||'0',34,12);
  const d=dispIdx(ex.value,c);try{ex.setSelectionRange(d,d)}catch(e){}car=c;S.expr=r;save();if(c>=r.length)ex.scrollLeft=1e6;preview()}
 const DN=['일','십','백','천','만','십만','백만','천만','억'];
 const rdLabel=d=>d==null?'자릿수':d>0?`소수 ${d}자리`:d===0?'정수':`${DN[-d]} 단위`;
@@ -298,7 +298,7 @@ function preview(){const pv=$('#pv');if(!pv)return;const r=S.expr;pv.className='
  if(done){pv.className='pv done';pv.innerHTML=rounded?'원래값 '+mark(v,d):esc(S.lastX?fmtExpr(S.lastX)+' =':'')}
  else if(!/[+−×÷^%!√(sincotalg]/.test(r.replace(/^−/,'')))pv.textContent='';
  else pv.textContent=isFinite(v)?'= '+fmtR(rv,d):'';
- fit(pv,pv.textContent||'0',done?16:22,11)}
+ fit(pv,pv.textContent||'0',done?15:20,11)}
 const KEYS=[['C','fn'],['()','fn'],['%','fn'],['÷','op'],['7'],['8'],['9'],['×','op'],['4'],['5'],['6'],['−','op'],['1'],['2'],['3'],['+','op'],['00'],['0'],['.'],['=','eq']];
 const SCI=[['sin','sin'],['cos','cos'],['tan','tan'],['log','log'],['ln','ln'],['√','√'],['x²','sq'],['xʸ','^'],['π','π'],['n!','!']];
 function calcView(){
