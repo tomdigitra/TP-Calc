@@ -71,6 +71,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pv .kp{color:#C9D6E3}.pv .cut{color:#F5C451;text-decoration:line-through;border-left:2px solid #F5C451;padding-left:2px;margin-left:1px}
 .pv.err{color:#FF8A80;font-size:16px!important}.pv.done{color:#9FB0C3}
 .rd{display:flex;flex-direction:column;gap:5px;margin-top:6px;flex:none}
+.rd.cr{margin:4px 0 2px}
 .rd.off p{color:#5F7EA8}
 .rl{display:flex;align-items:center;gap:8px;background:var(--navy2);border-radius:11px;padding:3px 4px 3px 10px;min-height:38px}
 .rl i{font-style:normal;flex:none;font-size:11px;font-weight:700;color:var(--navy);background:#8EC5FF;border-radius:6px;padding:1px 6px;}
@@ -384,6 +385,9 @@ function cvt(cat,v,f,t){if(cat==='temp'){const toC={'°C':x=>x,'°F':x=>(x-32)*5
 const CUR=[['KRW','원'],['USD','미국 달러'],['JPY','일본 엔'],['EUR','유로'],['CNY','중국 위안'],['GBP','영국 파운드'],['HKD','홍콩 달러'],['TWD','대만 달러'],['VND','베트남 동'],['THB','태국 바트'],['AUD','호주 달러'],['CAD','캐나다 달러'],['SGD','싱가포르 달러']];
 
 const RF={busy:false,err:false};
+const CUN={KRW:['Won','원'],USD:['US Dollars','달러'],JPY:['Yen','엔'],EUR:['Euros','유로'],CNY:['Yuan','위안'],GBP:['Pounds','파운드'],HKD:['HK Dollars','홍콩 달러'],TWD:['NT Dollars','대만 달러'],VND:['Dong','동'],THB:['Baht','바트'],AUD:['AU Dollars','호주 달러'],CAD:['CA Dollars','캐나다 달러'],SGD:['SG Dollars','싱가포르 달러']};
+function readRows(v,u){if(!isFinite(v))return'';const e=en(v),k=ko(v);if(!e)return'';const E=e+(u?' '+u[0]:''),K=k+(u?(/ /.test(u[1])?' ':'')+u[1]:'');
+ return`<div class="rd cr">${[['EN',E],['한글',K]].map(x=>`<div class="rl"><i>${x[0]}</i><p>${esc(x[1])}</p><button type="button" data-a="cpx" data-copy="${esc(x[1])}" aria-label="${x[0]} 읽기 복사">${SVG(IC.copy)}</button></div>`).join('')}</div>`}
 function rt(c){if(c==='KRW')return 1;if(S.rmode!=='man'){const v=N(S.arates?.[c]);if(isFinite(v)&&v>0)return v}return N(S.rates[c])}
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'}
 function rateNote(){if(S.rmode==='man')return'직접 입력한 환율로 계산했어요';
@@ -415,7 +419,7 @@ const CALCS=[
  o:()=>{const a=N(V.a);if(!isFinite(a))return row('결과','—',1);const r=cvt(V.c,a,V.f,V.t);return row(`${fmt(a,6)} ${V.f}`,fmt(r,6)+' '+V.t,1)+`<div class="note">모든 단위로 보면</div>`+UNITS[V.c][1].filter(u=>u[0]!==V.f).map(u=>row(u[0],fmt(cvt(V.c,a,V.f,u[0]),6))).join('')}},
 {id:'cur',name:'환율',ic:'cur',d:{a:'100',f:'USD',t:'KRW'},
  f:()=>num('a','금액','')+`<div class="swp">${sel('f','바꿀 통화',CUR.map(c=>[c[0],c[0]+' '+c[1]]))}<button type="button" class="swb" data-a="swap" aria-label="두 단위 맞바꾸기"><svg class="i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg></button>${sel('t','결과 통화',CUR.map(c=>[c[0],c[0]+' '+c[1]]))}</div>`,
- o:()=>{const a=N(V.a);const r=a*rt(V.f)/rt(V.t);return row(`${fmt(a,2)} ${V.f}`,fmt(r,V.t==='KRW'?0:2)+' '+V.t,1)+row(`1 ${V.f}`,fmt(rt(V.f)/rt(V.t),4)+' '+V.t)+`<div class="note">${rateNote()}</div>`},
+ o:()=>{const a=N(V.a);const r=a*rt(V.f)/rt(V.t);const rv=rnd(r,V.t==='KRW'?0:2);return row(`${fmt(a,2)} ${V.f}`,fmt(r,V.t==='KRW'?0:2)+' '+V.t,1)+readRows(rv,CUN[V.t])+row(`1 ${V.f}`,fmt(rt(V.f)/rt(V.t),4)+' '+V.t)+`<div class="note">${rateNote()}</div>`},
  x:()=>{const auto=S.rmode!=='man';return`<div class="fld"><span>환율 출처</span><div class="seg"><button type="button" data-a="rm" data-val="auto" class="${auto?'on':''}">자동 (인터넷)</button><button type="button" data-a="rm" data-val="man" class="${auto?'':'on'}">직접 입력</button></div></div>`+
   (auto?`<div class="fld"><span>받아온 환율 (1단위당 원)</span><div class="rstat"><span>${rateNote()}</span><button type="button" class="ebtn" data-a="rf">${RF.busy?'받는 중…':'새로고침'}</button></div><div class="ul">${CUR.slice(1).map(c=>`<div><span>1 ${c[0]} ${c[1]}</span><b>${isFinite(N(S.arates?.[c[0]]))?fmt(N(S.arates[c[0]]),c[0]==='VND'?4:2)+'원':'—'}</b></div>`).join('')}</div></div>`
   :`<div class="fld"><span>내 환율 (1단위당 원)</span><div class="note2">직접 고친 값은 이 기기에 저장되고, 자동 모드로 돌아가도 지워지지 않아요.</div>${CUR.slice(1).map(c=>`<div class="rate"><span>1 ${c[0]} ${c[1]}</span><div class="inw"><input data-rate="${c[0]}" inputmode="decimal" value="${esc(fmtIn(S.rates[c[0]]))}" aria-label="${c[0]} 환율"><em>원</em></div></div>`).join('')}</div>`)}},
@@ -513,6 +517,7 @@ view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.k){key(b.dataset.k);navigator.vibrate?.(5);return}
  if(b.dataset.r){S.rd=b.dataset.r==='raw'?null:+b.dataset.r;applyRound();return}
  const a=b.dataset.a;
+ if(a==='cpx'){const t=b.dataset.copy;navigator.clipboard?.writeText(t).then(()=>toast('복사됨: '+t.slice(0,24)+(t.length>24?'…':'')),()=>toast('복사할 수 없어요'));return}
  if(a==='rm'){S.rmode=b.dataset.val;save();refreshCur();if(S.rmode!=='man')fetchRates();return}
  if(a==='rf'){fetchRates(true);return}
  if(a==='swap'){[V.f,V.t]=[V.t,V.f];save();formView(byId(S.cur));return}

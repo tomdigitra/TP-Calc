@@ -1,5 +1,5 @@
 // 오프라인에서도 계산기가 열리도록 페이지를 저장해 둡니다. 새 버전은 온라인일 때 자동으로 받아요.
-const C = 'ttcalc-v3';
+const C = 'ttcalc-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
